@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Plan Xtrail">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121814" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Plan Xtrail Commingeois 2027</title>
+<style>
+:root {
+  --bg: #eef1ec;
+  --surface: #f9faf7;
+  --ink: #1b241f;
+  --muted: #5d6a62;
+  --line: #d3dbd3;
+  --accent: #c8372d;
+  --easy: #4f8a5b;
+  --qual: #c8372d;
+  --long: #2c5d8f;
+  --bad: #7a4fb0;
+  --race: #d29a00;
+  --renfo: #8a8f86;
+  --today: #fff4c7;
+  --bar: #b9c6bb;
+  --ok: #2f7d45;
+  --warn: #b86e00;
+  --ok-bg: #e2f0e4;
+  --warn-bg: #fbecd6;
+  --font-display: "Arial Narrow", "Roboto Condensed", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121814; --surface: #1a221d; --ink: #e6ece6; --muted: #9aa89f; --line: #2c3730;
+    --accent: #ec5a4e; --easy: #6fb07c; --qual: #ec5a4e; --long: #6d9fd4;
+    --bad: #a888d6; --race: #f0bc2e; --renfo: #8d958c; --today: #2f2a14; --bar: #3a4a3f;
+    --ok: #79c98c; --warn: #f0a94a; --ok-bg: #1d3324; --warn-bg: #3a2b14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121814; --surface: #1a221d; --ink: #e6ece6; --muted: #9aa89f; --line: #2c3730;
+  --accent: #ec5a4e; --easy: #6fb07c; --qual: #ec5a4e; --long: #6d9fd4;
+  --bad: #a888d6; --race: #f0bc2e; --renfo: #8d958c; --today: #2f2a14; --bar: #3a4a3f;
+  --ok: #79c98c; --warn: #f0a94a; --ok-bg: #1d3324; --warn-bg: #3a2b14;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+header h1 { font-size: 1.95rem; line-height: 1.02; letter-spacing: .01em; }
+header h1 small { display: block; font-size: .82rem; color: var(--muted); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.head-right { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.countdowns { display: flex; gap: 8px; }
+.cd { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: right; font-family: var(--font-display); }
+.cd b { display: block; font-size: 1.45rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cd.castres b { color: var(--race); }
+.cd span { display: block; font-size: .72rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; margin-top: 2px; }
+.iconbtn { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; font-size: 1rem; color: var(--ink); }
+.iconbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.profile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 10px 8px; }
+.bars { display: grid; grid-template-columns: repeat(23, 1fr); gap: 3px; align-items: end; height: 92px; }
+.bars button { all: unset; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.bars button i { display: block; background: var(--bar); border-radius: 2px 2px 0 0; min-height: 4px; }
+.bars button.done i { background: var(--easy); opacity: .72; }
+.bars button.cur i { background: var(--muted); }
+.bars button.cur.done i { background: var(--ok); opacity: .9; }
+.bars button.race i { background: var(--race); opacity: .8; }
+.bars button.sel i { background: var(--accent); opacity: 1; }
+.bars button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.phases { display: grid; grid-template-columns: repeat(23, 1fr); gap: 3px; margin-top: 6px; font-size: .66rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.phases span { border-top: 2px solid var(--line); padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.weekhead { display: flex; align-items: center; gap: 8px; }
+.weekhead h2 { font-size: 1.55rem; flex: 1; min-width: 0; line-height: 1.05; }
+.weekhead h2 small { display: block; font-family: var(--font-body); font-size: .84rem; color: var(--muted); font-weight: 400; margin-top: 3px; }
+.nav { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); font-size: 1.25rem; }
+.nav:disabled { opacity: .35; cursor: default; }
+.nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.todaybtn { all: unset; cursor: pointer; font-size: .78rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.todaybtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.tag { color: var(--ink); font-weight: 600; }
+.chip.done { color: var(--ok); background: var(--ok-bg); border-color: transparent; font-weight: 600; }
+.toggle { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--bad); margin: 0; flex-shrink: 0; }
+.toggle.dim input { accent-color: var(--long); }
+.toggle span { flex: 1; font-weight: 600; font-size: .95rem; }
+.toggle small { display: block; font-weight: 400; color: var(--muted); font-size: .82rem; }
+
+.days { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.day { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--line); }
+.day.today { background: var(--today); border-radius: 8px; }
+.day .dt { font-family: var(--font-display); line-height: 1.05; }
+.day .dt b { display: block; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; }
+.day .dt span { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day .dt em { display: block; font-style: normal; font-size: .68rem; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin-top: 2px; }
+.sessions { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rest { color: var(--muted); font-style: italic; align-self: center; }
+.s { border-left: 4px solid var(--c); padding-left: 10px; }
+.s .top { display: flex; align-items: flex-start; gap: 8px; }
+.s h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; flex: 1; min-width: 0; padding-top: 1px; }
+.chk { all: unset; cursor: pointer; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; flex-shrink: 0; color: transparent; transition: background .15s, border-color .15s, transform .1s; position: relative; }
+.chk::after { content: ""; position: absolute; inset: -8px; }
+.chk svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.chk:hover { border-color: var(--ok); }
+.chk:active { transform: scale(.92); }
+.chk.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chk:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctl { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.more { all: unset; cursor: pointer; color: var(--muted); font-size: 1.2rem; line-height: 1; padding: 2px 7px; border-radius: 6px; }
+.s .m { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.s ul { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
+.s ul li + li { margin-top: 2px; }
+.s .note { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.s.opt { opacity: .86; border-left-style: dashed; }
+.s.done { opacity: .76; }
+.s.done h3 { color: var(--ok); }
+.s.skipped { opacity: .5; }
+.s.skipped h3 { text-decoration: line-through; }
+.s[data-id] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.s.dragging { opacity: .3; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; margin: 0; background: var(--surface); border-radius: 8px; padding-block: 8px; padding-right: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+.day.drop { background: var(--ok-bg); border-radius: 8px; outline: 2px dashed var(--ok); outline-offset: -2px; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+.actions { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: .84rem; }
+.actions .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.actions .row > span { color: var(--muted); margin-right: 2px; }
+.daybtn { font: inherit; font-size: .8rem; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.daybtn.cur { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.daybtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.k-e { --c: var(--easy); } .k-q { --c: var(--qual); } .k-l { --c: var(--long); }
+.k-b { --c: var(--bad); } .k-r { --c: var(--race); } .k-f { --c: var(--renfo); }
+.s.k-f h3 { font-weight: 600; font-size: .92rem; color: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: .82rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+details summary { cursor: pointer; padding: 12px 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: .02em; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding-bottom: 14px; font-size: .92rem; }
+details ul { margin: 0; padding-left: 18px; }
+details li + li { margin-top: 5px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.backup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.foot { font-size: .8rem; color: var(--muted); margin: 0; }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 18px)); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: .84rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 80; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: no-preference) { .bars button i { transition: background .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>Préparation · 23 semaines · VMA 17,1 km/h</small>Xtrail Commingeois 2027</h1>
+    <div class="head-right">
+      <div class="countdowns">
+        <div class="cd castres"><b id="jc">J-</b><span>Castres 31/01</span></div>
+        <div class="cd"><b id="jx">J-</b><span>Xtrail 17/04</span></div>
+      </div>
+      <button class="iconbtn" id="themebtn" title="Changer le thème" aria-label="Changer le thème">◐</button>
+    </div>
+  </header>
+
+  <section class="profile" aria-label="Volume des 23 semaines">
+    <div class="bars" id="bars"></div>
+    <div class="phases" id="phases"></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="weekhead">
+      <button class="nav" id="prev" aria-label="Semaine précédente">‹</button>
+      <h2 id="wtitle"></h2>
+      <button class="todaybtn" id="gotoday" style="display:none">Aujourd'hui</button>
+      <button class="nav" id="next" aria-label="Semaine suivante">›</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <label class="toggle">
+      <input type="checkbox" id="badtoggle">
+      <span>Badminton mardi midi cette semaine<small id="badhint"></small></span>
+    </label>
+    <label class="toggle dim" id="dimrow">
+      <input type="checkbox" id="dimtoggle">
+      <span>Samedi impossible : montagne le dimanche<small id="dimhint"></small></span>
+    </label>
+    <div class="days" id="days"></div>
+    <div class="legend">
+      <span class="k-e">Footing / endurance</span><span class="k-q">Qualité</span><span class="k-l">Sortie longue</span><span class="k-b">Badminton</span><span class="k-r">Course</span>
+    </div>
+    <p class="foot" id="savenote">Sauvegarde automatique sur cet appareil. Coche une séance pour la valider, maintiens-la pour la déplacer ou clique « ⋯ » pour déplacer / sauter.</p>
+  </section>
+
+  <details>
+    <summary>Allures (VMA 17,1 km/h confirmée le 19/12)</summary>
+    <div>
+      <p style="margin:0 0 8px">Demi-Cooper du 19 décembre à Auch : 1,71 km en 6 min 01 s (3:31/km) au sortir de la maladie. En montée, seul l'effort compte. Pour la Ronde Givrée, les blocs longs S7-S12 sont relevés vers 4:10-4:25/km.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Zone</th><th>Allure</th><th>Effort /10</th></tr></thead>
+        <tbody>
+          <tr><td>Footing lent</td><td>5:50-6:15/km</td><td>2-3</td></tr>
+          <tr><td>Footing, endurance</td><td>5:15-5:30/km</td><td>3-4</td></tr>
+          <tr><td>Allure spécifique Xtrail (plat)</td><td>4:30-4:40/km</td><td>6</td></tr>
+          <tr><td>Tempo / spécifique Castres</td><td>4:10-4:25/km</td><td>7</td></tr>
+          <tr><td>Seuil, 85 % VMA</td><td>4:02-4:10/km</td><td>7-8</td></tr>
+          <tr><td>1 et 2 min</td><td>3:45-3:55/km</td><td>8</td></tr>
+          <tr><td>400 et 600 m, 45/30</td><td>3:35-3:40/km</td><td>9</td></tr>
+          <tr><td>200 m, 30/30</td><td>3:20-3:30/km</td><td>9</td></tr>
+          <tr><td>15/15, 20/20</td><td>3:15-3:25/km</td><td>9</td></tr>
+          <tr><td>Côte bitume</td><td>~5:15/km</td><td>7-8</td></tr>
+          <tr><td>Côte sur sentier, montagne</td><td>à l'effort</td><td>4-8</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Côtes près du bureau (Ramonville, pause de midi)</summary>
+    <div>
+      <div class="tbl"><table>
+        <thead><tr><th>Montée</th><th>Accès</th><th>Profil</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>Côte de la Bourdette (bitume)</td><td>~2,1 km (~11 min)</td><td>+60 m / 600 m (~10 %, max 14 %)</td><td>5-6 x 3 min (le plus proche de Castres)</td></tr>
+          <tr><td>Parc de Soule (gravier)</td><td>~1,5 km</td><td>+46 m / 400 m (~10-13 %)</td><td>10 x 2 min, 20 x 1 min, descentes pas courts</td></tr>
+          <tr><td>Rue Baudelaire -> Pechbusque</td><td>~1,6 km (~9 min)</td><td>+57 m / 900 m (~6-9 %)</td><td>5 x 3 min, 10 x 2 min, rappels 45 s</td></tr>
+          <tr><td>Chemin des Clotasses</td><td>~1,9 km</td><td>+52 m / 700 m (~7,4-10 %)</td><td>Blocs de 3 à 4 min</td></tr>
+          <tr><td>Pech David (depuis chez toi)</td><td>~2 km</td><td>+100 m / 1,4 km (~7 %, colline 120 m)</td><td>Blocs longs 4 à 7 min (S16-S20)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Badminton du mardi</summary>
+    <div><ul>
+      <li>~1 h de bad le mardi midi : une séance en plus. Le plan de course reste entier.</li>
+      <li>La qualité tombe le lundi : joue modéré mardi, et mercredi reste facile.</li>
+      <li>Semaines 16 à 22 : qualité lundi et jeudi, montagne le samedi. Si la montagne passe au dimanche, le lundi suivant devient un footing lent.</li>
+      <li>Fatigue : le footing du mercredi saute en premier. La 2e qualité et la sortie longue restent.</li>
+      <li>Semaines de repos (15, 19) : bad tranquille. Semaine de Castres (S12) : décoché par défaut (ou 30 min très léger sans fentes).</li>
+      <li>Pas de bad en Bretagne (S8) ni la semaine de l'Xtrail (S23).</li>
+    </ul></div>
+  </details>
+
+  <details>
+    <summary>Règles et repères</summary>
+    <div><ul>
+      <li><b>Séance manquée :</b> elle se perd, elle ne se rattrape pas. Décaler d'un jour reste possible si la suite de la semaine le permet.</li>
+      <li><b>Fatigue :</b> à plat, ou FC au repos &gt; +5 bpm au-dessus de 50 deux jours de suite : la qualité devient un footing lent.</li>
+      <li><b>Genou :</b> aucun antécédent réel (la mention du 26/11 était une fausse alerte). Prudence standard : si une vraie gêne articulaire revient 2 sorties de suite, footing lent seulement.</li>
+      <li><b>Chaussures de trail :</b> bitume/route en Pegasus tant qu'elles ne sont pas achetées. Dès l'achat (Terrex Agravic SL ou Speedgoat 7), roder sur 1-2 footings puis passer sur sentier dès S8-S9 (4-5 sorties nature avant Castres). Penser aussi à remplacer les Pegasus Plus route (&gt; 1 000 km).</li>
+      <li><b>Ronde Givrée (31 janv., étape 4) :</b> 16,77 km, 292 m D+ (~19,7 km-effort). Objectif : sub 1 h 20 sur sol sec (1 h 16-1 h 19) / sub 1 h 22 sur sol humide-boueux (1 h 19-1 h 22).</li>
+      <li><b>Xtrail Commingeois (17 avril) :</b> 25 km, 1 500 m D+. Objectif ~3 h 20 (3 h 15-3 h 30). Sorties montagne le samedi dès S16, pas de bâtons (mains sur les cuisses), nutrition 40-50 g/h dès janvier par paliers.</li>
+      <li><b>Chaise :</b> dos contre un arbre ou muret, cuisses à l'horizontale, puis la montée tout de suite.</li>
+      <li><b>Côte bitume :</b> redescente toujours au trot.</li>
+      <li><b>Renforcement :</b> 15 min le mercredi après le footing (chaise, squats lents, fentes, descente lente sur une marche, mollets, gainage). Étirements 10 min mardi et jeudi.</li>
+    </ul></div>
+  </details>
+
+  <div class="backup">
+    <p class="foot">Plan autonome hors-ligne · Mis à jour le 21/12/2026.</p>
+    <div style="display:flex;gap:6px">
+      <button class="daybtn" id="exportbtn">Exporter suivi</button>
+      <button class="daybtn" id="importbtn">Importer suivi</button>
+      <input type="file" id="importfile" accept="application/json" style="display:none">
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const START = new Date(2026, 10, 9);
+const RACE_CASTRES = new Date(2027, 0, 31);
+const RACE_XTRAIL = new Date(2027, 3, 17);
+const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+const DAYS_LONG = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+const MONTHS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const W20 = "20 min à 5:35/km", R10 = "10 min à 6:00/km";
+const PECH = "20 min à 5:35/km, dont les 2 km jusqu'à l'entrée de Pech David";
+const FL = (d, km, min) => ({ d, k: "e", t: "Footing lent", m: `${km} km · ${min} · 5:50-6:15/km` });
+const FLC = (d, km, min) => ({ d, k: "e", t: "Footing lent par la côte de Pech David", m: `${km} km · ${min} · 5:50-6:15/km, ~100 m D+`, x: ["La côte bitume montée au footing, sans forcer"] });
+
+const WEEKS = [
+  // S1 : 9-15 nov
+  { p: "Reprise", tag: "Repos", dp: "<100 m", doneAll: true, s: [
+    FL(1, 8, "47 min"), FL(4, 7, "41 min"), { d: 6, k: "l", t: "Endurance", m: "9 km · 50 min · 5:20-5:35/km", x: ["Réalisé S1 : 1 sortie de 7,0 km (début CDI)"] }] },
+  // S2 : 16-22 nov
+  { p: "Base", dp: "~200 m", doneAll: true, s: [
+    FL(1, 8, "47 min"),
+    { d: 2, k: "q", t: "Côtes courtes", m: "7,4 km · 42 min", x: ["15 min à 5:30/km, jusqu'au pied de la côte", "6 x 30 s vif en côte à 4:30-5:00/km, redescente au trot en 1 min 30", "2 km au trot"] },
+    FL(4, 6, "35 min"), { d: 6, k: "l", t: "Endurance", m: "11 km · 1 h · 5:30/km, les 10 dernières min à 5:10/km", x: ["Réalisé S2 : 5 sorties, 40,6 km, 568 m D+"] }] },
+  // S3 : 23-29 nov
+  { p: "Base", tag: "Évaluation", dp: "~250 m", doneAll: true, s: [
+    FL(1, 8, "47 min"),
+    { d: 3, k: "q", t: "Test VMA (reporté)", m: "8,8 km · 46 min" },
+    FL(4, 7, "41 min"), { d: 6, k: "l", t: "Endurance", m: "13 km · 1 h 12", x: ["Réalisé S3 : 1 sortie 12,0 km (gala à Biarritz)"] }] },
+  // S4 : 30 nov - 6 déc
+  { p: "Éval.", tag: "Reprise", dp: "~100 m", doneAll: true, s: [
+    { d: 1, k: "e", badDrop: true, t: "Footing lent (sans bad)", m: "7 km · 41 min · 5:50-6:15/km" },
+    { d: 2, k: "e", t: "Footing lent de reprise", m: "8 km · 47 min · 5:50-6:15/km" },
+    { d: 4, k: "e", t: "Footing", m: "7,4 km · 40 min · 5:20-5:30/km" },
+    { d: 6, k: "e", t: "Footing avec 3 min rapides", m: "10 km · 53 min · 5:15-5:25/km", x: ["Réalisé S4 : 3 sorties, 23,2 km, 269 m D+"] }] },
+  // S5 : 7-13 déc (fait Garmin)
+  { p: "Éval.", tag: "Malade · fait", dp: "65 m", nobad: true, nobadMsg: "Semaine malade", noRenfo: true, noEtir: true, doneAll: true, s: [
+    { d: 0, k: "e", t: "Footing lent (fait)", m: "5,1 km · 30 min · 5:57/km · FC 144", x: ["Malade depuis dimanche soir ; repos mar.-jeu."] },
+    { d: 4, k: "e", t: "Footing lent reprise (fait)", m: "4,5 km · 26 min · 5:51/km · FC 149" },
+    { d: 6, k: "e", t: "Footing lent (fait)", m: "6,7 km · 38 min · 5:35/km · FC 142" }] },
+  // S6 : 14-20 déc (fait Garmin)
+  { p: "VMA", tag: "Reprise · fait", dp: "215 m", nobad: true, nobadMsg: "Repas d'équipe : pas de bad", noRenfo: true, doneAll: true, s: [
+    { d: 0, k: "e", t: "Footing lent (fait)", m: "6,5 km · 40 min · 6:12/km · +114 m D+ · FC 145" },
+    { d: 2, k: "e", t: "Footing avec 3 min rapides (fait)", m: "10,4 km · 55 min · 5:17/km (pointe 3:41) · FC 164" },
+    { d: 5, k: "q", t: "Test VMA Demi-Cooper (fait)", m: "8,7 km · 48 min · VMA 17,1 km/h", x: ["Échauffement : 5,07 km en 30:01 (5:55/km)", "Test 6 min : 1,71 km en 6:01,1 (3:31/km, cadence 189 ppm, foulée 1,51 m)", "Retour : 1,90 km en 11:39", "Bracelet cassé ven. 18 : FC non exploitable"] },
+    { d: 6, k: "e", t: "Footing lent à Auch (fait)", m: "8,7 km · 50 min · 5:47/km", x: ["Bracelet cassé : FC erronée (86 bpm), allure et cadence (172 ppm) OK"] }] },
+  // S7 : 21-27 déc (Rush voiture + anniversaire + Noël Bretagne)
+  { p: "VMA", tag: "Intense, Noël", dp: "~150 m", noRenfo: true, badMsg: "~1 h modéré (ou remplacé par le footing si pas de bad)", s: [
+    { d: 0, k: "q", t: "12 x 200 m", m: "9,7 km · 50 min", x: [W20, "12 x 200 m à 3:25-3:30/km (41-42 s), 100 m de trot", R10, "Maintenue aujourd'hui ; nouveau bracelet livré ce soir"] },
+    { d: 1, k: "e", opt: true, keepDay: true, t: "Footing lent (option, remplace mer.)", m: "8 km · 45 min · 5:50-6:10/km", x: ["À faire mardi seulement si le créneau est libre (sinon saute sans regret : une séance manquée se perd)", "Récup active après le 12 x 200 m avant 3 jours off"] },
+    { d: 2, k: "f", noTrack: true, t: "Repos — Voiture + Anniversaire", m: "Garage voiture 8h-9h · fondue d'équipe · soirée anniversaire" },
+    { d: 3, k: "f", noTrack: true, t: "Repos — Route Bretagne", m: "Départ tôt Toulouse -> Finistère" },
+    { d: 5, k: "q", t: "2 x 6 000 m tempo Castres", m: "18 km · 1 h 28", x: ["Déplacée du vendredi 25 (Noël)", W20, "2 x 6 000 m à 4:15-4:25/km (ou 2 x 5 000 m progressif 4:25 -> 4:10/km), 3 min de trot", R10, "En Bretagne : route plate, autour de l'étang de Tréméoc"] },
+    { d: 6, k: "e", t: "Endurance tranquille", m: "9 km · 50 min · 5:30-5:45/km", x: ["Lendemain du gros bloc : vraiment facile"] }] },
+  // S8 : 28 déc - 3 janv
+  { p: "VMA", tag: "Repos, Bretagne", dp: "~200 m", nobad: true, nobadMsg: "En Bretagne : pas de bad", s: [
+    { d: 0, k: "e", t: "Footing lent", m: "7,7 km · 45 min · 5:50-6:10/km", x: ["Après 18 km samedi et 9 km dimanche : vraiment lent"] },
+    { d: 2, k: "q", t: "6 x 600 m", m: "10,9 km · 56 min", x: [W20, "6 x 600 m à 3:35-3:40/km (2 min 09-2 min 12), 200 m de trot", R10] },
+    { d: 5, k: "e", t: "Footing lent", m: "6,8 km · 40 min · 5:50-6:10/km", x: ["Déplacé du vendredi 1er janvier", "Bon créneau pour un 1er rodage court si chaussures de trail achetées"] },
+    { d: 6, k: "e", t: "50 min dont 20 min actives", m: "9,6 km · 50 min", x: ["20 min à 5:30/km", "20 min à 4:15-4:25/km sur route (ou en nature vallonnée si chaussures trail rodées)", "10 min de trot"] }] },
+  // S9 : 4-10 janv
+  { p: "VMA", tag: "Castres", dp: "~400 m", s: [
+    { d: 0, k: "q", t: "3 x (10 x 15/15)", m: "11,4 km · 57 min", x: [W20, "3 séries de 10 x 15 s à 3:15-3:25/km, 15 s de trot", "1 min de trot entre les séries", R10] },
+    { d: 2, k: "e", t: "Endurance", m: "9,6 km · 50 min · 5:15-5:30/km", x: ["Inversée avec le vendredi pour ne pas enchaîner bad et tempo"] },
+    { d: 4, k: "q", t: "Endurance avec tempo", m: "12,8 km · 1 h 08", x: ["30 min à 5:30/km", "2 x 10 min (ou 2 x 12 min) à 4:10-4:20/km, 3 min de trot", R10] },
+    { d: 6, k: "l", t: "Sortie nature / vallonnée", m: "14,5 km · 1 h 25 · ~400 m D+, effort 3-4", x: ["Dont 3 montées de côte à effort 7-8 avec relance en haut, comme à Castres", "Sur sentier dès que les chaussures de trail sont rodées (sinon Pech David + coteaux en Pegasus)", "Nutrition test : 20-30 g glucides/h (1 seul produit testé)"] }] },
+  // S10 : 11-17 janv
+  { p: "VMA", tag: "Castres", dp: "~500 m", s: [
+    { d: 0, k: "q", t: "30 min progressives", m: "12,5 km · 1 h 05", x: [W20, "30 min en accélérant toutes les 10 min : 4:50, puis 4:30, puis 4:05/km", R10] },
+    FLC(2, "7,7", "45 min"),
+    { d: 4, k: "q", t: "4 x 3 000 m au seuil", m: "19 km · 1 h 30", x: [W20, "4 x 3 000 m à 4:02-4:10/km, 2 min 30 de trot", R10, "Séance reine pour les portions plates de Castres (km 0-5 et 14-16,8)"] },
+    { d: 6, k: "l", t: "Sortie sentier", m: "15,5 km · 1 h 35 · ~400 m D+, effort 3-4", x: ["Sur sentiers / terrain gras si chaussures trail rodées", "2 ou 3 descentes en pas courts + relances après bosses", "Nutrition : 20-30 g/h"] }] },
+  // S11 : 18-24 janv (Spécifique S-2 Castres)
+  { p: "Spécifique", tag: "S-2 Castres", dp: "~400 m", s: [
+    { d: 0, k: "q", t: "5-6 x 3 min en côte raide", m: "~11 km · 1 h", x: ["Côte de la Bourdette (~10-14 %, bitume) ou chemin gravier parc de Soule (~10-13 %)", "5 à 6 x 3 min en montée à effort 8 + relance 30 s, redescente au trot", "Effort le plus proche des montées vers Burlats à Castres"] },
+    FL(2, "7,7", "45 min"),
+    { d: 4, k: "q", t: "2 x 2 500 m allure spécifique", m: "13 km · 1 h 05", x: [W20, "2 x 2 500 m (ou 3 x 6 min) à 4:08-4:15/km, 2 min de trot", R10, "Rappel rythme S-2 comme avant le semi de Toulouse"] },
+    { d: 6, k: "l", t: "Sortie sentier", m: "14 km · 1 h 25 · ~300 m D+, effort 3-4", x: ["Travail d'appuis en descente raide en pas courts + relances, sans forcer"] }] },
+  // S12 : 25-31 janv (Affûtage + Ronde Givrée)
+  { p: "Spécifique", tag: "Affûtage · Castres", dp: "~300 m", defaultBad: false, noRenfo: true, badMsg: "Déconseillé avant Castres (30 min très léger sans fentes max)", s: [
+    { d: 0, k: "q", t: "2 x (6 x 30/30)", m: "9,5 km · 48 min", x: [W20, "2 séries de 6 x 30 s à 3:20-3:30/km, 30 s de trot", "2 min de trot entre les séries", R10] },
+    { d: 2, k: "q", t: "Rappel allure course (2 000 m)", m: "8 km · 40 min", x: ["15 min à 5:35/km", "2 000 m à 4:10-4:15/km, fluide", "10 min à 6:00/km", "Exactement le rappel S-1 qui a marché avant le semi de Toulouse"] },
+    { d: 4, k: "e", t: "Footing léger + lignes droites", m: "4,5 km · 25 min · 5:45/km", x: ["4 lignes droites de 15 s, récup complète", "Samedi : repos complet"] },
+    { d: 6, k: "r", t: "Ronde Givrée de Castres — Étape 4", m: "16,8 km · 292 m D+ · sub 1 h 20 (sec) / sub 1 h 22 (boueux)", x: ["Dernier relais : échauffement 15 min + 3 LD fini ~10 min avant l'arrivée du coéquipier, garder une veste", "Km 0-5 plat : 4:15-4:25/km fluide, sans partir en sur-régime", "Km 5-10 montées vers Burlats : effort 8 sans exploser ; marche rapide si plus raide que La Bourdette", "Descente raide km 10 : pas courts, regard loin devant", "Km 10-14 : relancer dès que roulant ; Km 14-arrivée : tout ce qui reste"] }] },
+  // S13 : 1-7 fév (Récupération post-Castres)
+  { p: "Spécifique", tag: "Récupération", dp: "~550 m", s: [
+    { d: 0, k: "e", opt: true, t: "Repos ou footing très lent", m: "6,8 km · 40 min · 6:00/km, à plat", x: ["Lendemain de la Ronde Givrée : repos si jambes lourdes"] },
+    FL(2, "6,8", "40 min"),
+    { d: 4, k: "q", t: "Seuil allégé (selon récup)", m: "13 km · 1 h 10", x: [W20, "3 x 8 min à 4:20-4:30/km, 2 min de trot", "Si jambes encore fatiguées de Castres : footing 50 min facile", R10] },
+    { d: 6, k: "l", tr: true, t: "Sortie sentier", m: "14 km · 1 h 30 · ~500 m D+, effort 3-4", x: ["Nutrition : 20-30 g/h"] }] },
+  // S14 : 8-14 fév
+  { p: "Spécifique", dp: "~1 000 m", s: [
+    { d: 0, k: "q", t: "20 x (1 min / 30 s)", m: "12,3 km · 1 h", x: [W20, "20 x 1 min à 3:45-3:55/km, 30 s de trot", R10] },
+    FLC(2, "6,8", "40 min"),
+    { d: 4, k: "q", t: "10 x 2 min en côte", m: "~13 km · 1 h 15", x: ["Kiprun les place sur le plat : passées en côte pour le D+", PECH, "10 x 2 min en montée (Pech David ou parc de Soule), effort 8, redescente au trot", "2 km au trot"] },
+    { d: 6, k: "l", tr: true, t: "Sortie coteaux", m: "17 km · 2 h · ~650 m D+, effort 4", x: ["Pech David, Vieille-Toulouse et coteaux : enchaîner les bosses", "Nutrition 30-40 g/h, premier essai du gilet"] }] },
+  // S15 : 15-21 fév
+  { p: "Spécifique", tag: "Repos", dp: "~400 m", s: [
+    { d: 0, k: "q", t: "3 x (9 x 20/20)", m: "12,1 km · 1 h", x: ["Kiprun met 2 h de vélo le lundi : séance du mercredi passée au lundi", W20, "3 séries de 9 x 20 s à 3:15-3:25/km, 20 s de trot", "1 min de trot entre les séries", R10] },
+    { d: 2, k: "e", t: "Footing lent", m: "8,5 km · 50 min · 5:50-6:10/km", x: ["Remplace le vélo du lundi"] },
+    { d: 4, k: "e", t: "Footing très lent", m: "3,5 km · 20 min · 6:00/km ou plus lent, puis 4 lignes droites" },
+    { d: 6, k: "l", tr: true, t: "Sortie sentier tranquille", m: "12 km · 1 h 20 · ~350 m D+, effort 3", x: ["Remplace les 2 h 30 de vélo. Vélo possible à la place si tu en as un"] }] },
+  // S16 : 22-28 fév
+  { p: "Spécifique", sat: true, dp: "~1 450 m", s: [
+    { d: 0, k: "q", t: "2 x (10 x 1 min en montée)", m: "~13 km · 1 h 15", x: [PECH, "2 séries de 10 x 1 min en montée, effort 8, 45 s de trot en redescente", "Retour au pied au trot entre les séries", "2 km au trot"] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "4 x 6 min en côte", m: "~14 km · 1 h 20", x: [PECH, "4 x 6 min en montée sur la côte bitume, effort 7", "Redescente au trot en ~6 min", "2 km au trot"] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Sortie longue en montagne", m: "18 km · 2 h 20 · ~800 m D+, effort 4", x: ["Première sortie en montagne : Comminges ou piémont pyrénéen", "Gilet et nutrition 30-40 g/h", "Si cuisses raides plus de 3 jours après : adapter S17 (~700 m)"] }] },
+  // S17 : 1-7 mars
+  { p: "Spécifique", sat: true, dp: "~1 550 m", s: [
+    { d: 0, k: "q", t: "3 x (8 x 45/30)", m: "14,8 km · 1 h 14", x: [W20, "3 séries de 8 x 45 s à 3:30-3:40/km, 30 s de trot", "2 min de trot entre les séries", R10] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "5 x 6 min en côte", m: "~16 km · 1 h 30", x: [PECH, "5 x 6 min en montée sur la côte bitume, effort 7, ~5:15/km", "Redescente au trot en ~6 min", "2 km au trot"] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Sortie longue en montagne", m: "20 km · 2 h 45 · ~1 000 m D+, effort 4", x: ["Si possible : reconnaissance d'une partie du parcours à Saint-Bertrand-de-Comminges", "Gilet, nutrition 40-50 g/h"] }] },
+  // S18 : 8-14 mars
+  { p: "Spécifique", sat: true, tag: "Intense, pic", dp: "~1 800 m", s: [
+    { d: 0, k: "q", t: "6 x (3 min + 1 min)", m: "15,3 km · 1 h 16", x: [W20, "6 x (3 min à 4:05-4:10/km, puis 1 min à 3:40-3:45/km), 2 min de trot", R10] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "5 x 7 min en côte", m: "~18 km · 1 h 50", x: [PECH, "5 x 7 min en montée : la côte bitume entière, effort 7", "Redescente au trot", "2 km au trot"] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Sortie longue en montagne", m: "22 km · 3 h · ~1 200 m D+, effort 4-5", x: ["Plus longue sortie du plan : la durée de la course", "Gilet, nutrition de course 40-50 g/h, chaussures de course"] }] },
+  // S19 : 15-21 mars
+  { p: "Spécifique", tag: "Repos", dp: "~550 m", s: [
+    { d: 0, k: "e", t: "Footing lent", m: "7,7 km · 45 min · 5:50-6:10/km", x: ["Remplace les 2 h de vélo"] },
+    { d: 2, k: "q", t: "15 x 30 s en montée", m: "~10 km · 55 min", x: [PECH, "15 x 30 s en montée vive, effort 8, redescente au trot", "2 km au trot"] },
+    { d: 4, k: "e", t: "Footing très lent", m: "3,5 km · 20 min · 6:00/km ou plus lent, puis 4 lignes droites" },
+    { d: 6, k: "l", tr: true, t: "Sortie sentier tranquille", m: "14 km · 1 h 30 · ~400 m D+, effort 3", x: ["Remplace les 3 h de vélo"] }] },
+  // S20 : 22-28 mars
+  { p: "Spécifique", sat: true, tag: "Fin de bloc", dp: "~1 650 m", s: [
+    { d: 0, k: "q", t: "15 x (45 s chaise + 40 s en montée)", m: "~12 km · 1 h 10", x: [PECH, "15 fois : 45 s de chaise contre un arbre ou muret, puis 40 s en montée à effort 8, redescente au trot", "2 km au trot"] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "7 x 4 min en côte", m: "~16 km · 1 h 25", x: [PECH, "7 x 4 min en montée, effort 7-8, redescente au trot", "2 km au trot"] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Sortie longue en montagne", m: "19 km · 2 h 30 · ~900 m D+, effort 4", x: ["Gilet, nutrition 40-50 g/h"] }] },
+  // S21 : 29 mars - 4 avril
+  { p: "Spécifique", sat: true, tag: "Fin de bloc", dp: "~1 500 m", s: [
+    { d: 0, k: "q", t: "15 x (1 min chaise + 1 min en montée)", m: "~15 km · 1 h 25", x: [PECH, "15 fois : 1 min de chaise, puis 1 min en montée à effort 8, redescente au trot", "Cuisses encore lourdes de samedi : 10 fois seulement", "2 km au trot"] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "2 x (2-4-6-8-2 min)", m: "~19 km · 1 h 38", x: [W20, "2 séries de blocs de 2, 4, 6, 8 et 2 min à 4:15-4:35/km, 1 min 30 de trot entre les blocs", "4 min de trot entre les séries", R10] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Dernière sortie longue en montagne", m: "20 km · 2 h 45 · ~1 100 m D+, effort 4", x: ["Idéalement sur le parcours de l'Xtrail", "Tout le matériel et la nutrition de course"] }] },
+  // S22 : 5-11 avril
+  { p: "Affûtage", sat: true, dp: "~600 m", s: [
+    { d: 0, k: "q", t: "8 x (1 min chaise + 1 min 20 en montée)", m: "~11 km · 1 h 05", x: [PECH, "8 fois : 1 min de chaise, puis 1 min 20 en montée à effort 8, redescente au trot", "2 km au trot"] },
+    FLC(2, "6,8", "40 min"),
+    { d: 3, alt: 4, k: "q", t: "6 x 2 min", m: "11,5 km · 58 min", x: [W20, "6 x 2 min à 3:45-3:55/km, 1 min de trot", R10] },
+    { d: 5, alt: 6, k: "l", tr: true, t: "Sortie sentier", m: "9 km · 1 h · ~300 m D+, effort 3", x: ["Sans forcer : on garde les jambes pour samedi prochain"] }] },
+  // S23 : 12-17 avril
+  { p: "Affûtage", tag: "Course", dp: "", nobad: true, noRenfo: true, s: [
+    { d: 0, k: "e", t: "Footing lent", m: "6,8 km · 40 min · 5:50-6:10/km", x: ["Remplace les 2 h de vélo"] },
+    { d: 1, k: "q", t: "6 x 45 s en montée", m: "~8 km · 45 min", x: [PECH, "6 x 45 s en montée, effort 8, redescente au trot : du tonus, pas de fatigue", "2 km au trot"] },
+    { d: 4, k: "e", t: "Footing lent, veille de course", m: "3,4 km · 20 min · avec 3 lignes droites de 15 s" },
+    { d: 5, k: "r", t: "Xtrail Commingeois : 25 km, 1 500 m D+", m: "Objectif ~3 h 20 (3 h 15-3 h 30) · Saint-Bertrand-de-Comminges", x: ["Date à confirmer sur pyreneeschrono.fr : samedi 17 avril (si dimanche 18, tout décaler d'un jour)", "Montées : marche rapide dès que courir coûte plus cher que marcher, mains sur les cuisses", "Descentes : pas courts, regard loin devant, garder des cuisses pour la fin", "Nutrition 40-50 g/h dès la 30e minute"] }] },
+];
+
+WEEKS.forEach(w => w.s.forEach((s, i) => { if (!s.noTrack) s.id = "s" + i; }));
+WEEKS.forEach(w => {
+  w.s.forEach(s => {
+    if (!s.tr) return;
+    const add = ["Pente trop raide pour courir : marche rapide, mains sur les cuisses"];
+    if (!/Repos|Récup/.test(w.tag || "")) add.push("2 ou 3 descentes à l'allure de course : pas courts, regard loin devant");
+    s.x = [...(s.x || []), ...add];
+  });
+});
+
+const plannedKm = s => { const m = /(\d+(?:,\d+)?) km/.exec(s.m); return m && s.k !== "b" && s.k !== "f" ? parseFloat(m[1].replace(",", ".")) : 0; };
+
+function withBad(w, n, pd) {
+  const out = [{ id: "bad", d: 1, k: "b", t: "Badminton", m: w.badMsg ? w.badMsg : n <= 2 ? "~1 h · sans forcer, reprise après le semi" : /Repos/.test(w.tag || "") ? "~1 h tranquille · semaine de repos" : pd ? "~1 h · modéré : une seule qualité cette semaine, jeudi" : w.sat ? "~1 h · modéré : qualité lundi et jeudi, mercredi reste facile" : n <= 3 ? "~1 h · modéré, la qualité de mercredi arrive" : "~1 h · modéré : la qualité était lundi, mercredi reste facile" }];
+  for (const s of w.s) {
+    if (s.badDrop) continue;
+    if (s.d === 1 && !s.keepDay) out.push({ ...s, d: 0, note: "avancé du mardi (bad)" });
+    else out.push(s);
+  }
+  return out;
+}
+
+const KEY_PREFIX = "xtrail2027-";
+const store = {
+  get(k) { try { return localStorage.getItem(KEY_PREFIX + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(KEY_PREFIX + k, v); return true; } catch (e) { return false; } },
+};
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+const weekState = {};
+const stateOf = n => weekState[n] || (() => { try { return JSON.parse(store.get("week-" + n)) || {}; } catch (e) { return {}; } })();
+const hasBad = n => {
+  const w = WEEKS[n - 1];
+  if (w.nobad) return false;
+  const b = stateOf(n).bad;
+  if (b !== undefined) return !!b;
+  return w.defaultBad === undefined ? true : !!w.defaultBad;
+};
+const hasDim = n => n >= 1 && !!WEEKS[n - 1].sat && !!stateOf(n).dim;
+
+function saveWeek(n, patch, feedback) {
+  const cur = stateOf(n);
+  const next = { ...cur, bad: hasBad(n), moves: { ...(cur.moves || {}) }, skip: { ...(cur.skip || {}) }, done: { ...(cur.done || {}) }, ...patch };
+  weekState[n] = next;
+  const ok = store.set("week-" + n, JSON.stringify(next));
+  render();
+  if (feedback) showToast(ok ? feedback : "Sauvegarde locale bloquée (navigation privée)");
+}
+
+function baseSessions(n) {
+  const w = WEEKS[n - 1], dim = hasDim(n), pd = hasDim(n - 1);
+  const list = hasBad(n) ? withBad(w, n, pd) : w.s;
+  return list.map(s => {
+    if (dim && s.alt !== undefined) return { ...s, d: s.alt, note: s.alt === 6 ? "au dimanche : samedi impossible" : "au vendredi : montagne dimanche" };
+    if (pd && s.d === 0 && s.k === "q") return { ...s, k: "e", t: "Footing lent, à plat", m: "7,7 km · 45 min · 5:50-6:15/km", x: [`Remplace « ${s.t} » : lendemain de la montagne de dimanche`, "La qualité de jeudi reste"], note: "qualité du lundi sautée" };
+    return s;
+  });
+}
+
+function sessionsOf(n) {
+  const w = WEEKS[n - 1], st = stateOf(n), base = baseSessions(n);
+  return base.map(s => {
+    const moved = s.id && st.moves && st.moves[s.id] !== undefined && st.moves[s.id] !== s.d;
+    const isSkipped = !!(s.id && st.skip && st.skip[s.id]);
+    const doneOverride = s.id && st.done && st.done[s.id] !== undefined ? !!st.done[s.id] : undefined;
+    const isDone = doneOverride !== undefined ? doneOverride : !!(w.doneAll && s.id && s.k !== "b" && !isSkipped);
+    return { ...s, plannedDay: s.d, d: moved ? st.moves[s.id] : s.d, moved, skipped: isSkipped, done: isDone };
+  });
+}
+const totalKm = n => Math.round(sessionsOf(n).filter(s => !s.opt && !s.skipped).reduce((a, s) => a + plannedKm(s), 0));
+const weekStats = n => {
+  const ss = sessionsOf(n);
+  const plan = ss.filter(s => s.id && s.k !== "b" && !s.opt && !s.skipped);
+  const doneReq = plan.filter(s => s.done);
+  const doneAllRun = ss.filter(s => s.id && s.k !== "b" && s.done && !s.skipped);
+  const doneKm = Math.round(doneAllRun.reduce((a, s) => a + plannedKm(s), 0));
+  return { planCount: plan.length, doneCount: doneReq.length, totalDoneCount: doneAllRun.length, doneKm, complete: plan.length > 0 && doneReq.length >= plan.length };
+};
+
+const dayDate = (n, d) => { const x = new Date(START); x.setDate(x.getDate() + (n - 1) * 7 + d); return x; };
+const fmt = x => `${x.getDate()} ${MONTHS[x.getMonth()]}`;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const curWeek = Math.min(23, Math.max(1, Math.floor((today - START) / 864e5 / 7) + 1));
+let sel = curWeek, openId = null;
+const daysLeft = d => Math.max(0, Math.round((d - today) / 864e5));
+document.getElementById("jc").textContent = today > RACE_CASTRES ? "Fait" : "J-" + daysLeft(RACE_CASTRES);
+document.getElementById("jx").textContent = today > RACE_XTRAIL ? "Fait" : "J-" + daysLeft(RACE_XTRAIL);
+
+// Thème clair/sombre
+const savedTheme = store.get("theme");
+if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+document.getElementById("themebtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
+  const next = isDark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  store.set("theme", next);
+};
+
+function renderBars() {
+  const max = Math.max(...WEEKS.map((_, i) => totalKm(i + 1)));
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  WEEKS.forEach((w, i) => {
+    const n = i + 1, b = document.createElement("button");
+    const isRace = n === 12 || n === 23;
+    const st = weekStats(n);
+    b.className = (n === sel ? "sel " : "") + (n === curWeek ? "cur " : "") + (st.complete ? "done " : "") + (isRace ? "race" : "");
+    b.setAttribute("aria-label", `Semaine ${n}, ~${totalKm(n)} km${st.complete ? ", terminée" : ""}`);
+    b.innerHTML = `<i style="height:${Math.max(8, totalKm(n) / max * 100)}%"></i>`;
+    b.onclick = () => selectWeek(n);
+    bars.appendChild(b);
+  });
+  const ph = document.getElementById("phases");
+  ph.innerHTML = "";
+  let i = 0;
+  while (i < WEEKS.length) {
+    let j = i; while (j < WEEKS.length && WEEKS[j].p === WEEKS[i].p) j++;
+    const s = document.createElement("span");
+    s.style.gridColumn = `${i + 1} / ${j + 1}`;
+    s.textContent = WEEKS[i].p;
+    ph.appendChild(s);
+    i = j;
+  }
+}
+
+function sessHTML(s) {
+  const x = s.x ? `<ul>${s.x.map(l => `<li>${l}</li>`).join("")}</ul>` : "";
+  const notes = [];
+  if (s.note && !s.moved) notes.push(s.note);
+  if (s.moved) notes.push(`déplacé du ${DAYS_LONG[s.plannedDay]}`);
+  if (s.skipped) notes.push("sautée");
+  const note = notes.length ? `<div class="note">${notes.join(" · ")}</div>` : "";
+  const doneKey = s.id || s.doneKey;
+  const chk = doneKey ? `<button class="chk${s.done ? " on" : ""}" role="checkbox" aria-checked="${s.done ? "true" : "false"}" data-done="${doneKey}" aria-label="${s.done ? "Annuler la validation" : "Valider la séance"}"><svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4.5"></polyline></svg></button>` : "";
+  const more = s.id ? `<div class="ctl"><button class="more" data-open="${s.id}" aria-label="Options">⋯</button></div>` : "";
+  let actions = "";
+  if (s.id && openId === s.id) {
+    const days = DAYS.map((d, i) => `<button class="daybtn${i === s.d ? " cur" : ""}" data-move="${s.id}" data-day="${i}">${d}</button>`).join("");
+    actions = `<div class="actions">
+      <div class="row"><span>Déplacer au</span>${days}</div>
+      <div class="row">${s.moved ? `<button class="daybtn" data-move="${s.id}" data-day="${s.plannedDay}">Remettre au ${DAYS_LONG[s.plannedDay]}</button>` : ""}
+      <button class="daybtn" data-skip="${s.id}">${s.skipped ? "Annuler « sautée »" : "Marquer sautée"}</button></div></div>`;
+  }
+  return `<div class="s k-${s.k}${s.opt ? " opt" : ""}${s.done ? " done" : ""}${s.skipped ? " skipped" : ""}"${s.id ? ` data-id="${s.id}"` : ""}><div class="top">${chk}<h3>${s.t}</h3>${more}</div><div class="m">${s.m}</div>${x}${note}${actions}</div>`;
+}
+
+function render() {
+  const w = WEEKS[sel - 1], bad = hasBad(sel), ss = sessionsOf(sel);
+  document.getElementById("wtitle").innerHTML = `Semaine ${sel}/23<small>${fmt(dayDate(sel, 0))} au ${fmt(dayDate(sel, 6))}${sel === curWeek ? " · cette semaine" : ""}</small>`;
+  document.getElementById("gotoday").style.display = sel === curWeek ? "none" : "";
+  const chips = [];
+  if (w.tag) chips.push(`<span class="chip tag">${w.tag}</span>`);
+  chips.push(`<span class="chip">~${totalKm(sel)} km${sel === 23 ? " + course" : ""}</span>`);
+  const optKm = Math.round(ss.filter(s => s.opt && !s.skipped).reduce((a, s) => a + plannedKm(s), 0));
+  if (optKm) chips.push(`<span class="chip">+${optKm} km en option</span>`);
+  if (w.dp) chips.push(`<span class="chip">${w.dp} D+</span>`);
+  const ws = weekStats(sel);
+  if (ws.planCount > 0) {
+    const label = ws.doneKm > 0 ? `${ws.doneCount}/${ws.planCount} faites · ${ws.doneKm} km` : `${ws.doneCount}/${ws.planCount} faites`;
+    chips.push(`<span class="chip${ws.doneCount > 0 ? " done" : ""}">${ws.complete ? "✓ " : ""}${label}</span>`);
+  }
+  chips.push(`<span class="chip">${w.p}</span>`);
+  document.getElementById("chips").innerHTML = chips.join("");
+
+  const t = document.getElementById("badtoggle");
+  t.checked = bad; t.disabled = !!w.nobad;
+  document.getElementById("dimrow").style.display = w.sat ? "" : "none";
+  document.getElementById("dimtoggle").checked = hasDim(sel);
+  document.getElementById("dimhint").textContent = hasDim(sel) ? "Montagne dimanche, qualité vendredi. Lundi suivant : footing lent" : "Montagne samedi, qualité jeudi";
+  document.getElementById("badhint").textContent = w.nobad ? (w.nobadMsg || "Pas de bad cette semaine") : sel <= 4 ? (bad ? "Footing du mardi avancé au lundi" : "Footing le mardi") : !bad ? "Mardi : repos et étirements" : hasDim(sel - 1) ? "Joue modéré : qualité jeudi" : "Joue modéré, mercredi reste facile";
+
+  const stDone = stateOf(sel).done || {};
+  const mkExtra = (key, title, meta) => ({ doneKey: key, done: !!stDone[key], k: "f", t: title, m: meta });
+  const extras = sel <= 3 ? {
+    0: [mkExtra("renfo-0", "Renforcement 15 min", "")],
+    3: [mkExtra("renfo-3", "Renforcement 15 min", "")],
+  } : {
+    1: w.noEtir ? [] : [mkExtra("etir-1", "Étirements ou auto-massage 10 min", "")],
+    2: w.noRenfo ? [] : [mkExtra("renfo-2", "Renforcement 15 min", "Chaise, squats lents, fentes, descente lente sur une marche, mollets, gainage")],
+    3: w.noEtir ? [] : [mkExtra("etir-3", "Étirements ou auto-massage 10 min", "")],
+  };
+
+  let html = "";
+  for (let d = 0; d < 7; d++) {
+    const date = dayDate(sel, d);
+    let list = ss.filter(s => s.d === d).map(s => sessHTML(s)).join("");
+    list += (extras[d] || []).map(sessHTML).join("");
+    const isToday = date.getTime() === today.getTime();
+    html += `<div class="day${isToday ? " today" : ""}" data-d="${d}"><div class="dt"><b>${DAYS[d]}</b><span>${date.getDate()}</span>${isToday ? "<em>Auj.</em>" : ""}</div><div class="sessions">${list || '<div class="rest">Repos</div>'}</div></div>`;
+  }
+  document.getElementById("days").innerHTML = html;
+  document.getElementById("prev").disabled = sel === 1;
+  document.getElementById("next").disabled = sel === 23;
+  renderBars();
+}
+
+document.getElementById("days").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.done) {
+    const id = b.dataset.done, st = stateOf(sel), done = { ...(st.done || {}) }, skip = { ...(st.skip || {}) };
+    const curS = sessionsOf(sel).find(x => x.id === id);
+    const wasDone = curS ? curS.done : !!done[id];
+    const nextDone = !wasDone;
+    done[id] = nextDone;
+    if (nextDone && skip[id]) delete skip[id];
+    saveWeek(sel, { done, skip }, nextDone ? "Séance validée · enregistré" : "Validation annulée · enregistré");
+    return;
+  }
+  if (b.dataset.open) { openId = openId === b.dataset.open ? null : b.dataset.open; render(); return; }
+  if (b.dataset.move) { moveSession(b.dataset.move, +b.dataset.day); return; }
+  if (b.dataset.skip) {
+    const st = stateOf(sel), skip = { ...(st.skip || {}) }, done = { ...(st.done || {}) }, id = b.dataset.skip;
+    const willSkip = !skip[id];
+    if (willSkip) { skip[id] = true; done[id] = false; } else delete skip[id];
+    openId = null;
+    saveWeek(sel, { skip, done }, willSkip ? "Marquée sautée · enregistré" : "Séance rétablie · enregistré");
+  }
+});
+document.getElementById("badtoggle").addEventListener("change", e => saveWeek(sel, { bad: e.target.checked }, e.target.checked ? "Badminton activé · enregistré" : "Badminton désactivé · enregistré"));
+document.getElementById("dimtoggle").addEventListener("change", e => saveWeek(sel, { dim: e.target.checked }, e.target.checked ? "Montagne déplacée au dimanche · enregistré" : "Montagne remise au samedi · enregistré"));
+document.getElementById("gotoday").onclick = () => selectWeek(curWeek);
+
+function moveSession(id, day) {
+  const st = stateOf(sel), moves = { ...(st.moves || {}) };
+  const base = baseSessions(sel).find(s => s.id === id);
+  const back = !!(base && base.d === day);
+  if (back) delete moves[id]; else moves[id] = day;
+  openId = null;
+  saveWeek(sel, { moves }, back ? `Remise au ${DAYS_LONG[day]} · enregistré` : `Déplacée au ${DAYS_LONG[day]} · enregistré`);
+}
+
+/* Glisser-déposer */
+const HOLD_MS = 350, daysEl = document.getElementById("days");
+let press = null, drag = null, lastTouch = 0;
+function cancelPress() { if (press) { clearTimeout(press.timer); press = null; } }
+function pressStart(target, x, y, touch) {
+  const card = target.closest(".s[data-id]");
+  if (!card || target.closest("button") || drag) return;
+  cancelPress();
+  press = { card, x, y, touch, timer: setTimeout(() => { const p = press; press = null; if (p) startDrag(p.card, p.x, p.y); }, HOLD_MS) };
+}
+function startDrag(card, x, y) {
+  const day = card.isConnected && card.closest(".day");
+  if (!day) return;
+  const r = card.getBoundingClientRect(), ghost = card.cloneNode(true);
+  ghost.classList.add("ghost"); ghost.style.width = r.width + "px";
+  document.body.appendChild(ghost);
+  card.classList.add("dragging"); document.body.classList.add("is-dragging");
+  drag = { id: card.dataset.id, from: +day.dataset.d, card, ghost, dx: x - r.left, dy: y - r.top, x, y, over: null, raf: 0 };
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  moveDrag(x, y); drag.raf = requestAnimationFrame(autoScroll);
+}
+function updateOver() {
+  const el = document.elementFromPoint(drag.x, drag.y), day = el && el.closest("#days .day");
+  const d = day ? +day.dataset.d : null;
+  if (d === drag.over) return;
+  daysEl.querySelectorAll(".day.drop").forEach(x => x.classList.remove("drop"));
+  if (day && d !== drag.from) day.classList.add("drop");
+  drag.over = d;
+}
+function moveDrag(x, y) { drag.x = x; drag.y = y; drag.ghost.style.transform = `translate(${x - drag.dx}px, ${y - drag.dy}px) rotate(-1.5deg)`; updateOver(); }
+function autoScroll() {
+  if (!drag) return;
+  if (drag.y < 70) window.scrollBy(0, -8); else if (drag.y > window.innerHeight - 70) window.scrollBy(0, 8);
+  updateOver(); drag.raf = requestAnimationFrame(autoScroll);
+}
+function endDrag(drop) {
+  if (!drag) return;
+  const { id, from, over, ghost, card, raf } = drag;
+  cancelAnimationFrame(raf); ghost.remove(); card.classList.remove("dragging"); document.body.classList.remove("is-dragging");
+  daysEl.querySelectorAll(".day.drop").forEach(x => x.classList.remove("drop"));
+  drag = null;
+  if (drop && over !== null && over !== from) moveSession(id, over);
+}
+daysEl.addEventListener("touchstart", e => { lastTouch = Date.now(); if (e.touches.length === 1) pressStart(e.target, e.touches[0].clientX, e.touches[0].clientY, true); else cancelPress(); }, { passive: true });
+document.addEventListener("touchmove", e => { const t = e.touches[0]; if (drag) { e.preventDefault(); moveDrag(t.clientX, t.clientY); return; } if (press && Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) cancelPress(); }, { passive: false });
+document.addEventListener("touchend", () => { lastTouch = Date.now(); cancelPress(); endDrag(true); });
+document.addEventListener("touchcancel", () => { cancelPress(); endDrag(false); });
+daysEl.addEventListener("mousedown", e => { if (e.button !== 0 || Date.now() - lastTouch < 800) return; pressStart(e.target, e.clientX, e.clientY, false); });
+document.addEventListener("mousemove", e => { if (drag) { moveDrag(e.clientX, e.clientY); return; } if (press && !press.touch && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { const p = press; cancelPress(); startDrag(p.card, p.x, p.y); if (drag) moveDrag(e.clientX, e.clientY); } });
+document.addEventListener("mouseup", () => { if (press && !press.touch) cancelPress(); endDrag(true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") endDrag(false); });
+window.addEventListener("blur", () => { cancelPress(); endDrag(false); });
+daysEl.addEventListener("contextmenu", e => { if (e.target.closest(".s[data-id]")) e.preventDefault(); });
+
+/* Export / Import JSON */
+document.getElementById("exportbtn").onclick = () => {
+  const data = {};
+  for (let n = 1; n <= 23; n++) { const raw = store.get("week-" + n); if (raw) data[n] = JSON.parse(raw); }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "suivi-plan-xtrail-2027.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("importbtn").onclick = () => document.getElementById("importfile").click();
+document.getElementById("importfile").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    Object.entries(data).forEach(([k, v]) => { weekState[+k] = v; store.set("week-" + k, JSON.stringify(v)); });
+    render();
+    document.getElementById("savenote").textContent = "Suivi importé avec succès sur cet appareil.";
+  } catch (err) { document.getElementById("savenote").textContent = "Fichier JSON invalide."; }
+  e.target.value = "";
+};
+
+function selectWeek(n) { sel = n; openId = null; render(); }
+document.getElementById("prev").onclick = () => { if (sel > 1) selectWeek(sel - 1); };
+document.getElementById("next").onclick = () => { if (sel < 23) selectWeek(sel + 1); };
+render();
+if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
