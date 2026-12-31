@@ -1,4 +1,4 @@
-const CACHE = "plan-xtrail-v2026-12-21";
+const CACHE = "plan-xtrail-v2026-12-31";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
